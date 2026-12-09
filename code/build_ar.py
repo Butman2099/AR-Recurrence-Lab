@@ -73,15 +73,17 @@ for e in EV:
     ends=np.linspace(i0,i1,16).round().astype(int)
     frames=[]
     for j,end in enumerate(ends):
-        x=zscore(s.values[end-W+1:end+1]); Y=embed(x,MV,tau); R=rp(x)
+        x=zscore(s.values[end-W+1:end+1]); Y=embed(x,MV,tau); R=rp(x,n)   # RP of exactly this trajectory
         fn=f"models/{e['id']}_s{j:02d}.glb"; sz=save_glb([tube(Y), frame()], f"{OUT}/{fn}")
         img=np.where(R[::-1]==1, 13, 255).astype(np.uint8); im=Image.fromarray(img).resize((R.shape[0]*2,)*2, Image.NEAREST)
         rpf=f"img/{e['id']}_s{j:02d}.png"; im.save(f"{OUT}/{rpf}", optimize=True)
         frames.append(dict(end=str(s.index[end].date()), start=str(s.index[end-W+1].date()), glb=fn, rp=rpf, bytes=sz))
     r=ROLL[n].loc[s.index[i0]:s.index[i1]]
     px=s.loc[s.index[i0]:s.index[i1]]
+    bd=band(n).reindex(r.index)   # random-walk null band of DET (5-95 %)
     meta["scrub"][e["id"]]=dict(label=e["label"], asset=NAME[n], frames=frames,
-        series=dict(dates=[str(d.date()) for d in r.index], DET=[round(v,4) for v in r["DET"]], LAM=[round(v,4) for v in r["LAM"]], RR=[round(v,4) for v in r["RR"]], price=[round(v,2) for v in px.values]),
+        series=dict(dates=[str(d.date()) for d in r.index], DET=[round(v,4) for v in r["DET"]], LAM=[round(v,4) for v in r["LAM"]], RR=[round(v,4) for v in r["RR"]],
+               DETlo=[round(v,4) for v in bd["DET_q05"]], DEThi=[round(v,4) for v in bd["DET_q95"]], price=[round(v,2) for v in px.values]),
         peak=e["peak"], trough=e["trough"])
 # ---- recurrence tunnel: 12 RP layers, textured planes with alpha
 def rp_rgba(R, rgb):
@@ -93,7 +95,7 @@ for e in EV:
     i0=e["pos"]["early"]; i1=e["pos"]["crash"]; ends=np.linspace(i0,i1,12).round().astype(int)
     meshes=[]; L=0.24; gap=0.022
     for j,end in enumerate(ends):
-        x=zscore(s.values[end-W+1:end+1]); R=rp(x)
+        x=zscore(s.values[end-W+1:end+1]); R=rp(x,n)
         rgb=(np.array(SEQ(j/11)[:3])*255).astype(np.uint8)
         im=rp_rgba(R,rgb)
         quad=trimesh.Trimesh(vertices=[[-L/2,0,0],[L/2,0,0],[L/2,L,0],[-L/2,L,0]], faces=[[0,1,2],[0,2,3]], process=False)

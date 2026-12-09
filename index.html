@@ -55,7 +55,7 @@ canvas{width:100%;height:220px;border:1px solid var(--line);border-radius:8px;ba
 </header>
 <main>
 <section id="gallery" class="on">
-  <p class="note">Each object is the trajectory of a 3D delay embedding x(t), x(t+τ), x(t+2τ) of window-standardised prices (τ = 9, 10 and 5 trading days for the S&amp;P 500, Brent and BTC-USD). Colour runs from light (start of the window) to dark (end of the window). Tap <i>View in AR</i> to place the object on your desk and walk around it.</p>
+  <p class="note">Each object is the trajectory of a 3D delay embedding x(t), x(t+τ), x(t+2τ) of window-standardised prices (τ = 9, 10 and 5 trading days for the S&amp;P 500, Brent and BTC-USD). Colour runs from light (start of the window) to dark (end of the window). The recurrence plots in the tunnel and the time slider are computed from these same trajectories (Euclidean distance, ε = 0.3). Tap <i>View in AR</i> to place the object on your desk and walk around it.</p>
   <div class="row"><label>Event <select id="gEvent"></select></label></div>
   <div class="grid" id="gGrid"></div>
   <h2 style="font-size:1rem;margin-top:22px">Reference systems</h2>
@@ -68,7 +68,7 @@ canvas{width:100%;height:220px;border:1px solid var(--line);border-radius:8px;ba
   <p class="note" id="tInfo"></p>
 </section>
 <section id="landscape">
-  <p class="note">Surface of determinism DET as a function of time (left to right, January 2017 – December 2018) and recurrence threshold ε (front to back, 0.02–0.40) for BTC-USD. Height and colour show DET. The orange plane marks the price peak of 16 December 2017.</p>
+  <p class="note">Surface of determinism DET as a function of time (left to right, January 2017 – December 2018) and recurrence threshold ε (front to back, 0.05–1.00) for BTC-USD. Height and colour show DET. The orange plane marks the price peak of 16 December 2017.</p>
   <div class="card" style="position:relative"><model-viewer id="lMV" class="big" src="models/BT17_landscape.glb" camera-controls ar ar-modes="webxr scene-viewer quick-look" shadow-intensity="0.4" camera-orbit="-25deg 60deg auto" alt="DET landscape"><button slot="ar-button" class="arbtn">View in AR</button></model-viewer></div>
 </section>
 <section id="scrub">
@@ -80,9 +80,9 @@ canvas{width:100%;height:220px;border:1px solid var(--line);border-radius:8px;ba
     <div><img id="sRP" class="rp" alt="Recurrence plot of the current window"></div>
     <div class="side">
   <canvas id="sChart" width="1000" height="260"></canvas>
-  <div class="legend"><span style="background:#0b0b0b"></span>price (rescaled) <span style="background:#2a78d6"></span>DET <span style="background:#eb6834"></span>LAM · grey band: current window · solid line: window end</div>
+  <div class="legend"><span style="background:#0b0b0b"></span>price (rescaled) <span style="background:#2a78d6"></span>DET <span style="background:#eb6834"></span>LAM · light blue band: DET of random walks with the same daily returns (5–95%) · grey band: current window · solid line: window end</div>
   <div class="poe">
-    <div><b>Predict</b> Before moving the slider: will the trajectory become more elongated or more tangled, and will DET rise or fall?</div>
+    <div><b>Predict</b> Before moving the slider: will the trajectory become more elongated or more tangled, will DET rise or fall, and will it leave the band expected for a random walk?</div>
     <div><b>Observe</b> Move the slider one step and compare the trajectory, the recurrence plot and the curves.</div>
     <div><b>Explain</b> Which visual element of the recurrence plot (diagonal lines, vertical lines, blocks, white bands) changed, and which measure reflects it?</div>
   </div>
@@ -114,6 +114,7 @@ fetch('data/meta.json').then(r=>r.json()).then(M=>{
     const p=S.series.price,lp=p,mn=Math.min(...lp),mx=Math.max(...lp);
     const line=(arr,col,map)=>{cx.strokeStyle=col;cx.lineWidth=2.5;cx.beginPath();arr.forEach((v,i)=>{const y=map(v);i?cx.lineTo(xi(i),y):cx.moveTo(xi(i),y)});cx.stroke();};
     line(lp,'#0b0b0b',v=>H-pad-(H-2*pad)*(v-mn)/(mx-mn||1));
+    if(S.series.DETlo){cx.fillStyle='rgba(42,120,214,0.16)';cx.beginPath();S.series.DEThi.forEach((v,i)=>{const y=H-pad-(H-2*pad)*v;i?cx.lineTo(xi(i),y):cx.moveTo(xi(i),y)});for(let i=n-1;i>=0;i--)cx.lineTo(xi(i),H-pad-(H-2*pad)*S.series.DETlo[i]);cx.closePath();cx.fill();}
     line(S.series.DET,'#2a78d6',v=>H-pad-(H-2*pad)*v);line(S.series.LAM,'#eb6834',v=>H-pad-(H-2*pad)*v);
     for(const [dt,lab] of [[S.peak,'peak'],[S.trough,'trough']]){const k=d.indexOf(dt);if(k>=0){cx.strokeStyle='#52514e';cx.setLineDash([6,5]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(xi(k),8);cx.lineTo(xi(k),H-8);cx.stroke();cx.setLineDash([]);cx.fillStyle='#52514e';cx.font='22px system-ui';const right=xi(k)>W-90;cx.textAlign=right?'right':'left';cx.fillText(lab,xi(k)+(right?-5:5),30);cx.textAlign='left';}}
     cx.strokeStyle='#0b0b0b';cx.lineWidth=2;cx.beginPath();cx.moveTo(xi(i1),8);cx.lineTo(xi(i1),H-8);cx.stroke();

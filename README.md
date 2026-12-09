@@ -7,14 +7,14 @@ Students explore three-dimensional phase-space trajectories, stacks of recurrenc
 
 It extends the laboratory work on recurrence analysis of the open textbook *Modeling Complex Systems in Python* (V. N. Soloviev, A. O. Bielinskyi; [online version](https://butman2099.github.io/Complex-systems-book/), [notebooks and sources](https://github.com/Butman2099/Complex-systems-book)).
 
-The environment accompanies the paper *AR Recurrence Lab: an augmented reality learning environment for recognising financial market crashes with recurrence quantification analysis* (A. O. Bielinskyi, V. N. Soloviev, A. V. Matviychuk, V. V. Solovieva, Y. I. Strilchuk, M. A. Tepliuk, V. S. Bezkorovainyi), submitted to AREdu 2026.
+The environment accompanies the paper *AR Recurrence Lab: An Augmented Reality Learning Environment for Exploring the Recurrence Dynamics of Financial Market Crashes* (A. O. Bielinskyi, V. N. Soloviev, A. V. Matviychuk, V. V. Solovieva, Y. I. Strilchuk, M. A. Tepliuk, V. S. Bezkorovainyi), AREdu 2026 (revised version after review).
 
 ## Learning objects
 
 1. **Attractor gallery.** Phase portraits of six crash events at four window positions (calm, early pre-crash, late pre-crash, crash), plus the Lorenz and Rössler systems and a random walk.
-2. **Recurrence tunnel.** Twelve recurrence plots along the sliding window, stacked as semi-transparent layers.
+2. **Recurrence tunnel.** Twelve recurrence plots of the trajectories along the sliding window, stacked as semi-transparent layers.
 3. **RQA landscape.** Determinism DET(t, ε) of BTC-USD in 2017–2018 as a surface over time and threshold.
-4. **Time slider.** Synchronised phase portrait, recurrence plot and DET/LAM curves with Predict–Observe–Explain prompts.
+4. **Time slider.** Synchronised phase portrait, the recurrence plot of the same trajectory and DET/LAM curves, with the random-walk null band of DET and Predict–Observe–Explain prompts.
 
 AR mode uses WebXR or Scene Viewer on Android and Quick Look on iOS (via [`model-viewer`](https://modelviewer.dev)). On other devices the objects open as interactive 3D views.
 
@@ -24,7 +24,7 @@ AR mode uses WebXR or Scene Viewer on Android and Quick Look on iOS (via [`model
 |---|---|
 | `index.html`, `vendor/`, `models/`, `img/`, `data/` | the web application (served by GitHub Pages) |
 | `code/` | Python and Node.js scripts that compute the results, figures and AR models |
-| `results/` | computed event catalogue and sliding-window RQA measures |
+| `results/` | computed event catalogue, sliding-window RQA measures and random-walk null bands |
 | `figs/` | output folder for the figures of the paper |
 
 ## Parameters
@@ -33,8 +33,9 @@ AR mode uses WebXR or Scene Viewer on Android and Quick Look on iOS (via [`model
 |---|---|
 | Windows | Sliding windows of 250 (S&P 500, Brent) and 100 (BTC-USD) observations, step 1 |
 | Input | Prices standardised within each window |
-| RQA | m = 1, τ = 1, ε = 0.1 window standard deviations, Theiler window 1, l_min = v_min = 2 |
-| 3D phase portraits (visualisation only) | m = 3, τ = 9 (S&P 500), 10 (Brent), 5 (BTC-USD) |
+| Embedding (phase portraits, recurrence plots and RQA) | m = 3, τ = 9 (S&P 500), 10 (Brent), 5 (BTC-USD) |
+| RQA | Euclidean norm, ε = 0.3 window standard deviations, Theiler window 1, l_min = v_min = 2 |
+| Null model | random walks from shuffled daily log-returns of each window; 100 surrogates per window (1000 for the 24 windows of the four positions); 5–95 % band |
 
 ## Reproducing the results
 
@@ -50,7 +51,9 @@ Then run, from the `code/` folder:
 cd code
 python download.py ../prices       # S&P 500 and BTC-USD (Yahoo Finance), Brent (EIA)
 python events.py                   # crash events and window positions -> ../results/events.json
-python rqa.py                      # sliding-window RQA, window values, DET(t, eps) grid -> ../results/
+python rqa.py                      # sliding-window RQA and DET(t, eps) grid -> ../results/
+python null.py                     # random-walk null bands and window values -> ../results/ (a few minutes)
+python null_episodes.py            # periods in which the measures leave the null band
 python fig_prices.py               # figures -> ../figs/
 python fig_portraits_rps.py
 python fig_rqa.py

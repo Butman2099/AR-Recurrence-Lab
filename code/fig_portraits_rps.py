@@ -31,12 +31,12 @@ cm = plt.matplotlib.colors.ListedColormap(["#ffffff","#0d366b"])
 for c,eid in enumerate(order):
     e=evs[eid]
     for r,k in enumerate(POSN):
-        x,t0,t1 = window(e,k); R=rp(x); N=R.shape[0]; q=rqa(R)
+        x,t0,t1 = window(e,k); R=rp(x,e["asset"]); N=R.shape[0]; q=rqa(R,theiler=THEILER)
         ax = fig.add_subplot(gs[r,c])
         ax.imshow(R, cmap=cm, origin="lower", interpolation="nearest", extent=(0,N,0,N))
         ax.grid(False); ax.set_xticks([]); ax.set_yticks([])
         for sp in ax.spines.values(): sp.set_visible(True); sp.set_color("#b0afa9"); sp.set_linewidth(0.4)
-        ax.set_xlabel(f"DET = {q['DET']:.2f}", fontsize=5.6, color=INK2, labelpad=1.5)
+        ax.set_xlabel(f"RR = {q['RR']:.3f}, DET = {q['DET']:.2f}", fontsize=5.6, color=INK2, labelpad=1.5)
         if r==0: ax.set_title(COLLAB[eid], fontsize=6.8, pad=3)
         if c==0: ax.set_ylabel(ROWLAB[k], fontsize=6.8, labelpad=3)
 fig.savefig(F+"fig4_recurrence_plots.png", dpi=300); fig.savefig(F+"fig4_recurrence_plots.pdf"); plt.close(fig)
